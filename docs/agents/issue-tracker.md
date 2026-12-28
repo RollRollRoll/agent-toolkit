@@ -70,10 +70,10 @@
   标签：`wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。
   **一旦被认领，这张工单就指派给驱动它的那位开发者。**
 - **阻塞**：见「约定」里的**阻塞**。
-- **前沿查询**：列出地图打开着的子工单（`gh issue list --state open`，范围限定在地图的
-  sub-issues / 任务清单里），**去掉有打开着的阻塞者的**
-  （见**统计打开着的阻塞者**，或 `Blocked by` 那行里还有打开着的 issue）
-  **和有 assignee 的**；**地图顺序里排第一的胜出。**
+- **前沿查询**：按地图顺序列出打开着、没有 assignee、也没有打开着的阻塞者的 sub-issue，**排第一的胜出**：
+  `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`。
+  没有 sub-issues 时，改从地图的任务清单读子工单，去掉有 assignee 的，
+  以及 `Blocked by` 那行里还有打开着的 issue 的。
 - **认领**：`gh issue edit <n> --add-assignee @me`，**本次会话的第一个写操作**。
 - **解开**：`gh issue comment <n> --body "<答案>"`，然后 `gh issue close <n>`，
-  再往地图的 Decisions so far 追加一个上下文指针（要点 + 链接）。
+  再在地图的 `## Decisions so far` 标题下加一个上下文指针（要点 + 链接）。
